@@ -2,16 +2,91 @@
 
 import Image from 'next/image'
 import { useEffect, useState } from 'react'
-import { AlertCircle, ArrowUpRight, CheckCircle2, Link2, Loader2, Mail, MapPin, Menu, X } from 'lucide-react'
+import {
+  AlertCircle,
+  ArrowUpRight,
+  CheckCircle2,
+  Link2,
+  Loader2,
+  Mail,
+  MapPin,
+  Menu,
+  Moon,
+  Sun,
+  X,
+} from 'lucide-react'
 import { portfolioData } from '@/src/data/portfolio'
+import TechCarousel from './tech-carousel'
 
-const nav = ['about', 'projects', 'services', 'contact'] as const
+const nav = [
+  { id: 'about', label: 'About' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'services', label: 'Services' },
+  { id: 'contact', label: 'Contact' },
+] as const
+
+const featuredPreview = [
+  {
+    id: 'giant-design-dashboard',
+    name: 'Giant Design',
+    initials: 'GD',
+    logo: '/images/projects/giant-design.png',
+  },
+  {
+    id: 'restaurant-pos',
+    name: 'Serenity Restaurant',
+    initials: 'SR',
+    logo: '/images/projects/serenity-restaurant.png',
+  },
+  {
+    id: 'pickleball-booking',
+    name: 'Pickleball Booking',
+    initials: 'PB',
+    logo: '/images/projects/pickleball-booking.png',
+  },
+] as const
+
+function ProjectLogo({
+  src,
+  alt,
+  initials,
+}: {
+  src: string
+  alt: string
+  initials: string
+}) {
+  const [failed, setFailed] = useState(false)
+
+  if (failed) {
+    return (
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-[11px] border border-[var(--hairline)] bg-[var(--parchment)] text-[14px] font-semibold text-[var(--ink-muted)]">
+        {initials}
+      </span>
+    )
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      onError={() => setFailed(true)}
+      className="size-12 shrink-0 rounded-[11px] object-contain"
+    />
+  )
+}
 
 export default function PortfolioBook() {
-  const [active, setActive] = useState('about')
+  const [active, setActive] = useState<string>('about')
   const [menuOpen, setMenuOpen] = useState(false)
-  const [formStatus, setFormStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
+  const [isDark, setIsDark] = useState(false)
+  const [formStatus, setFormStatus] = useState<
+    'idle' | 'submitting' | 'success' | 'error'
+  >('idle')
   const [formMessage, setFormMessage] = useState('')
+
+  useEffect(() => {
+    setIsDark(document.documentElement.classList.contains('dark'))
+  }, [])
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -24,7 +99,7 @@ export default function PortfolioBook() {
       { rootMargin: '-30% 0px -55% 0px', threshold: [0.2, 0.5] }
     )
 
-    nav.forEach((id) => {
+    nav.forEach(({ id }) => {
       const node = document.getElementById(id)
       if (node) observer.observe(node)
     })
@@ -32,12 +107,25 @@ export default function PortfolioBook() {
     return () => observer.disconnect()
   }, [])
 
+  const toggleTheme = () => {
+    const next = !isDark
+    setIsDark(next)
+    document.documentElement.classList.toggle('dark', next)
+    try {
+      localStorage.setItem('theme', next ? 'dark' : 'light')
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+  }
+
   const go = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
     setMenuOpen(false)
   }
 
-  const handleContactSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleContactSubmit = async (
+    event: React.FormEvent<HTMLFormElement>
+  ) => {
     event.preventDefault()
     setFormStatus('submitting')
     setFormMessage('')
@@ -46,7 +134,8 @@ export default function PortfolioBook() {
     const formData = new FormData(form)
     formData.append(
       'access_key',
-      process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY || '606a1594-e516-4ece-86a6-b4e01c38eb54'
+      process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY ||
+        '606a1594-e516-4ece-86a6-b4e01c38eb54'
     )
     formData.append('subject', 'New Project Inquiry from JPX Solutions Portfolio')
 
@@ -64,7 +153,9 @@ export default function PortfolioBook() {
         form.reset()
       } else {
         setFormStatus('error')
-        setFormMessage(data.message || 'Something went wrong. Please try again.')
+        setFormMessage(
+          data.message || 'Something went wrong. Please try again.'
+        )
       }
     } catch {
       setFormStatus('error')
@@ -73,350 +164,454 @@ export default function PortfolioBook() {
   }
 
   return (
-    <main className="portfolio-shell">
-      <div className="paper-noise" aria-hidden="true" />
+    <main className="min-h-dvh bg-[var(--canvas)] text-[var(--ink)]">
+      {/* Global frosted sub-nav */}
+      <header className="sticky top-0 z-40 border-b border-[var(--hairline)] bg-[var(--canvas)]/85 backdrop-blur-md">
+        <div className="mx-auto flex h-[72px] max-w-[1068px] items-center justify-between px-6">
+          <a
+            href="#about"
+            className="flex items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-blue)]"
+            aria-label="JPX Solutions home"
+          >
+            <Image
+              src="/Bold Geometric Logo for JPX Solution-2/6.1.png"
+              alt="JPX Solutions"
+              width={180}
+              height={36}
+              priority
+              className="h-9 w-auto object-contain mix-blend-multiply dark:hidden"
+            />
+            <Image
+              src="/Bold Geometric Logo for JPX Solution-2/no background/image.png"
+              alt="JPX Solutions"
+              width={180}
+              height={36}
+              priority
+              className="hidden h-9 w-auto object-contain dark:block"
+            />
+          </a>
 
-      <header className="site-header">
-        <a className="wordmark" href="#about">
-          JPX Solutions.
-        </a>
+          <nav
+            className="hidden items-center gap-8 md:flex"
+            aria-label="Primary navigation"
+          >
+            {nav.map(({ id, label }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => go(id)}
+                className={`cursor-pointer text-[14px] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-blue)] ${
+                  active === id
+                    ? 'font-semibold text-[var(--ink)]'
+                    : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
 
-        <nav className="desktop-nav" aria-label="Primary navigation">
-          {nav.map((id, i) => (
+          <div className="flex items-center gap-2">
             <button
-              key={id}
-              className={active === id ? 'active' : ''}
-              onClick={() => go(id)}
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full text-[var(--ink)] transition-transform duration-150 hover:bg-[var(--parchment)] active:scale-95 focus-visible:outline-2 focus-visible:outline-[var(--focus-blue)]"
             >
-              <span>0{i + 1}</span>
-              {id}
+              {isDark ? <Sun size={18} /> : <Moon size={18} />}
             </button>
-          ))}
-        </nav>
 
-        <button
-          className="mobile-menu"
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Toggle navigation"
-          aria-expanded={menuOpen}
-        >
-          {menuOpen ? <X size={20} /> : <Menu size={20} />}
-        </button>
+            <button
+              type="button"
+              onClick={() => setMenuOpen(!menuOpen)}
+              aria-label="Toggle navigation"
+              aria-expanded={menuOpen}
+              className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full text-[var(--ink)] transition-transform duration-150 hover:bg-[var(--parchment)] active:scale-95 md:hidden focus-visible:outline-2 focus-visible:outline-[var(--focus-blue)]"
+            >
+              {menuOpen ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
+        </div>
+
+        {menuOpen && (
+          <nav
+            className="border-t border-[var(--hairline)] bg-[var(--canvas)] px-6 py-4 md:hidden"
+            aria-label="Mobile navigation"
+          >
+            <div className="flex flex-col gap-3">
+              {nav.map(({ id, label }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => go(id)}
+                  className={`cursor-pointer py-1 text-left text-[15px] ${
+                    active === id
+                      ? 'font-semibold text-[var(--ink)]'
+                      : 'text-[var(--ink-muted)]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </nav>
+        )}
       </header>
 
-      {menuOpen && (
-        <nav className="mobile-nav">
-          {nav.map((id, i) => (
-            <button key={id} onClick={() => go(id)}>
-              <span>0{i + 1}</span>
-              {id}
-            </button>
-          ))}
-        </nav>
-      )}
-
-      <div className="book-progress">
-        <span
-          style={{
-            height: `${(nav.indexOf(active as (typeof nav)[number]) + 1) * 25}%`,
-          }}
-        />
-      </div>
-
-      <div className="book-content">
-        <section id="about" className="book-page">
-          <div className="page-inner">
-            <p className="eyebrow">Curriculum Vitae / Portfolio</p>
-
-            <div className="resume-top">
-              <h1>
-                {portfolioData.profile.firstName} {portfolioData.profile.lastName}
-                <br />
-                {portfolioData.profile.surname}
+      {/* Tile 1: Simplified Side-by-Side Hero & Tech Carousel */}
+      <section
+        id="about"
+        className="scroll-mt-[72px] bg-[var(--canvas)] px-6 py-16 md:py-24"
+      >
+        <div className="mx-auto max-w-[1068px]">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.15fr_0.85fr]">
+            <div>
+              <h1 className="text-balance text-[34px] font-semibold leading-[1.08] tracking-[-0.02em] text-[var(--ink)] sm:text-[44px] md:text-[52px]">
+                Building digital tools that make work feel simpler.
               </h1>
-              <span>Davao / PH</span>
-            </div>
 
-            <div className="about-grid">
-              <div>
-                <div className="page-number">
-                  <span>01</span>
-                  <i />
-                  About me
-                </div>
-                <h2 className="hero-title">
-                  Building digital tools that make work feel <em>simpler.</em>
-                </h2>
-                <p className="hero-copy">{portfolioData.profile.bio}</p>
-                <div className="hero-actions">
-                  <a className="dark-button" href="#projects">
-                    View selected work <ArrowUpRight size={14} />
-                  </a>
-                  <span className="availability">
-                    <b />
-                    {portfolioData.profile.availability}
-                  </span>
-                </div>
+              <p className="mt-5 max-w-[540px] text-pretty text-[17px] leading-[1.47] text-[var(--ink-muted)] md:text-[20px] md:leading-[1.4]">
+                JPX Solutions is a software engineering team building modern web
+                applications, business systems, and digital products focused on
+                usability, performance, and maintainability.
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                <a
+                  href="#projects"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#0066cc] px-[22px] py-[11px] text-[17px] font-normal text-white transition-transform duration-150 hover:bg-[#0071e3] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071e3]"
+                >
+                  View selected work
+                  <ArrowUpRight size={16} />
+                </a>
+                <a
+                  href="#contact"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#0066cc] px-[22px] py-[11px] text-[17px] font-normal text-[#0066cc] transition-transform duration-150 hover:bg-[#0066cc]/5 active:scale-95 dark:border-[#2997ff] dark:text-[#2997ff] dark:hover:bg-[#2997ff]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071e3]"
+                >
+                  Start a project
+                </a>
               </div>
 
-              <aside className="about-aside">
-                <div className="photo-card">
-                  <div className="photo-card-image">
-                    <Image
-                      src="/images/profile-picture-me.jpg"
-                      alt="Portrait of James Paul U. Carballo"
-                      fill
-                      priority
-                      sizes="(max-width: 800px) 100vw, 360px"
+              <div className="mt-6 inline-flex items-center gap-2 text-[14px] text-[var(--ink-muted)]">
+                <MapPin size={14} className="text-[var(--action-blue)]" />
+                <span>{portfolioData.profile.location}</span>
+                <span aria-hidden="true">·</span>
+                <span>{portfolioData.profile.availability}</span>
+              </div>
+            </div>
+
+            {/* Side-by-side image-based Project Preview (Business Logo + Name) */}
+            <a
+              href="#projects"
+              className="block rounded-[18px] border border-[var(--hairline)] bg-[var(--parchment)] p-5 shadow-[3px_5px_30px_rgba(0,0,0,0.22)] transition-transform duration-150 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-blue)]"
+              aria-label="Preview of selected projects"
+            >
+              <div className="mb-4 flex items-center justify-between border-b border-[var(--hairline)] pb-3">
+                <span className="text-[13px] font-semibold text-[var(--ink)]">
+                  Selected Projects
+                </span>
+                <ArrowUpRight size={15} className="text-[var(--action-blue)]" />
+              </div>
+
+              <div className="flex flex-col gap-3">
+                {featuredPreview.map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex items-center gap-4 rounded-[11px] border border-[var(--hairline)] bg-[var(--card)] p-3.5"
+                  >
+                    <ProjectLogo
+                      src={item.logo}
+                      alt={`${item.name} logo`}
+                      initials={item.initials}
                     />
-                  </div>
-                  <div className="photo-card-caption">
-                    <strong>James Paul U. Carballo</strong>
-                    <span>Full-stack developer</span>
-                    <small>Davao City, Philippines</small>
-                  </div>
-                </div>
-                <p>
-                  An engineer with a designer&apos;s eye for clear systems, considered
-                  interfaces, and useful details.
-                </p>
-                <div className="aside-meta">
-                  Based in Davao City
-                  <br />
-                  Working worldwide / remotely
-                </div>
-              </aside>
-            </div>
-
-            <div className="profile-grid">
-              <div>
-                <p className="section-kicker">01 / Profile</p>
-                <p className="muted-copy">
-                  I care about the space between a great idea and a dependable
-                  product: the architecture, interface, and small decisions that
-                  help people do their best work.
-                </p>
-                <p className="meta-line">
-                  <MapPin size={13} />
-                  {portfolioData.profile.location}
-                </p>
-              </div>
-
-              <div className="skills-grid">
-                {Object.entries(portfolioData.skills).map(([key, items]) => (
-                  <div key={key}>
-                    <h3>{key}</h3>
-                    <p>{items.join(' / ')}</p>
+                    <span className="text-[16px] font-semibold text-[var(--ink)]">
+                      {item.name}
+                    </span>
                   </div>
                 ))}
               </div>
-            </div>
+            </a>
           </div>
-        </section>
 
-        <section id="projects" className="book-page">
-          <div className="page-inner">
-            <div className="section-header">
-              <div className="page-number">
-                <span>02</span>
-                <i />
-                Selected work
-              </div>
-              <div className="header-row">
-                <h2>Projects with a purpose.</h2>
-                <p>
-                  A selection of systems, tools, and digital products built to
-                  solve real problems.
-                </p>
-              </div>
-            </div>
+          {/* Tech logo carousel */}
+          <TechCarousel />
+        </div>
+      </section>
 
+      {/* Tile 2: Selected Work (Dark Surface Tile #272729) */}
+      <section
+        id="projects"
+        className="scroll-mt-[72px] bg-[#272729] px-6 py-20 text-white"
+      >
+        <div className="mx-auto max-w-[1068px]">
+          <div className="mx-auto max-w-[680px] text-center">
+            <h2 className="text-balance text-[34px] font-semibold leading-[1.1] tracking-[-0.015em] text-white md:text-[40px]">
+              Projects with a purpose.
+            </h2>
+            <p className="mt-3 text-pretty text-[17px] leading-[1.47] text-[#cccccc]">
+              Systems, tools, and digital products built to solve real
+              operational problems.
+            </p>
+          </div>
+
+          <div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {portfolioData.projects.map((project) => (
-              <article className="project-card" key={project.id}>
-                <div className="project-row">
-                  <span className="project-number">PROJECT {project.number}</span>
-                  <div>
-                    <h3>{project.title}</h3>
-                    <p>{project.category}</p>
+              <article
+                key={project.id}
+                className="flex flex-col justify-between rounded-[18px] border border-white/10 bg-[#2a2a2c] p-6"
+              >
+                <div>
+                  <div className="flex items-center justify-between text-[12px] text-[#cccccc]">
+                    <span className="tabular-nums text-[#2997ff]">
+                      {project.number}
+                    </span>
+                    <span className="tabular-nums">{project.year}</span>
                   </div>
-                  <p className="project-description">{project.description}</p>
-                  <ArrowUpRight className="project-arrow" size={20} />
-                </div>
-                <div className="project-tags">
-                  <span>{project.year}</span>
+                  <h3 className="mt-3 text-balance text-[21px] font-semibold leading-[1.2] text-white">
+                    {project.title}
+                  </h3>
+                  <p className="mt-1 text-[14px] text-[#2997ff]">
+                    {project.category}
+                  </p>
+                  <p className="mt-3 text-pretty text-[15px] leading-[1.47] text-[#cccccc]">
+                    {project.description}
+                  </p>
                 </div>
               </article>
             ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section id="services" className="book-page">
-          <div className="page-inner">
-            <div className="section-header">
-              <div className="page-number">
-                <span>03</span>
-                <i />
-                Services
-              </div>
-              <div className="header-row">
-                <h2>Built around your needs.</h2>
-                <p>
-                  Development services for individuals, businesses, and growing
-                  teams.
-                </p>
-              </div>
-            </div>
+      {/* Tile 3: Services (Parchment #f5f5f7 in light, #161617 in dark) */}
+      <section
+        id="services"
+        className="scroll-mt-[72px] bg-[var(--parchment)] px-6 py-20"
+      >
+        <div className="mx-auto max-w-[1068px]">
+          <div className="mx-auto max-w-[680px] text-center">
+            <h2 className="text-balance text-[34px] font-semibold leading-[1.1] tracking-[-0.015em] text-[var(--ink)] md:text-[40px]">
+              Built around your needs.
+            </h2>
+            <p className="mt-3 text-pretty text-[17px] leading-[1.47] text-[var(--ink-muted)]">
+              Development services for individuals, businesses, and growing
+              teams.
+            </p>
+          </div>
 
-            {portfolioData.services.map((service, i) => (
-              <article className="service-row" key={service.id}>
-                <span className="service-number">0{i + 1}</span>
+          <div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-2">
+            {portfolioData.services.map((service) => (
+              <article
+                key={service.id}
+                className="flex flex-col justify-between rounded-[18px] border border-[var(--hairline)] bg-[var(--card)] p-6"
+              >
                 <div>
-                  <h3>{service.name}</h3>
-                  <p>{service.description}</p>
-                </div>
-                <div className="service-details">
-                  <div>
-                    <p className="section-kicker">Engagement</p>
-                    <strong>Tailored scope</strong>
-                    <span>{service.timeline}</span>
+                  <div className="flex items-baseline justify-between gap-4">
+                    <h3 className="text-balance text-[21px] font-semibold leading-[1.2] text-[var(--ink)]">
+                      {service.name}
+                    </h3>
+                    <span className="shrink-0 tabular-nums text-[14px] font-semibold text-[var(--action-blue)]">
+                      {service.timeline}
+                    </span>
                   </div>
-                  <ul>
+                  <p className="mt-2 text-pretty text-[15px] leading-[1.47] text-[var(--ink-muted)]">
+                    {service.description}
+                  </p>
+                  <ul className="mt-4 grid grid-cols-1 gap-1.5 text-[14px] text-[var(--ink-muted-80)] sm:grid-cols-2">
                     {service.features.slice(0, 6).map((feature) => (
-                      <li key={feature}>{feature}</li>
+                      <li key={feature} className="flex items-center gap-2">
+                        <span
+                          className="size-1.5 shrink-0 rounded-full bg-[var(--action-blue)]"
+                          aria-hidden="true"
+                        />
+                        <span>{feature}</span>
+                      </li>
                     ))}
                   </ul>
                 </div>
               </article>
             ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section id="contact" className="book-page">
-          <div className="page-inner">
-            <div className="section-header">
-              <div className="page-number">
-                <span>04</span>
-                <i />
-                Get in touch
-              </div>
-              <div className="header-row">
-                <h2>Let&apos;s build something.</h2>
-                <p>{portfolioData.contact.message}</p>
-              </div>
-            </div>
+      {/* Tile 4: Contact (Light Canvas / Dark Void) */}
+      <section
+        id="contact"
+        className="scroll-mt-[72px] bg-[var(--canvas)] px-6 py-20"
+      >
+        <div className="mx-auto grid max-w-[980px] grid-cols-1 gap-12 md:grid-cols-2 md:gap-16">
+          <div>
+            <h2 className="text-balance text-[34px] font-semibold leading-[1.1] tracking-[-0.015em] text-[var(--ink)] md:text-[40px]">
+              Let&apos;s build something.
+            </h2>
+            <p className="mt-4 text-pretty text-[17px] leading-[1.47] text-[var(--ink-muted)]">
+              {portfolioData.contact.message}
+            </p>
 
-            <div className="contact-grid">
-              <div>
-                <p className="contact-lead">
-                  Good work starts with a clear conversation.
-                </p>
-                <div className="contact-links">
-                  <a href={`mailto:${portfolioData.contact.email}`}>
-                    <Mail size={17} />
-                    {portfolioData.contact.email}
-                  </a>
-                  <a href={portfolioData.contact.github}>
-                    <Link2 size={17} />
-                    GitHub
-                  </a>
-                  <a href={portfolioData.contact.linkedin}>
-                    <Link2 size={17} />
-                    LinkedIn
-                  </a>
-                </div>
-              </div>
-
-              <form onSubmit={handleContactSubmit}>
-                <input
-                  type="checkbox"
-                  name="botcheck"
-                  className="hidden"
-                  style={{ display: 'none' }}
-                  tabIndex={-1}
-                  autoComplete="off"
-                />
-                <input
-                  type="hidden"
-                  name="from_name"
-                  value="JPX Solutions Portfolio"
-                />
-
-                <div className="form-two">
-                  <label>
-                    <span className="flex flex-row items-center gap-1">
-                      <span>Name</span>
-                      <span className="text-red-500">*</span>
-                    </span>
-                    <input name="name" required />
-                  </label>
-                  <label>
-                    <span className="flex flex-row items-center gap-1">
-                      <span>Email</span>
-                      <span className="text-red-500">*</span>
-                    </span>
-                    <input name="email" required type="email" />
-                  </label>
-                </div>
-                <label>
-                  Project type
-                  <select name="service" defaultValue="">
-                    <option value="" disabled>
-                      Select a service
-                    </option>
-                    {portfolioData.services.map((s) => (
-                      <option key={s.id} value={s.name}>
-                        {s.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Message
-                  <textarea name="message" required rows={4} />
-                </label>
-                <div className="flex flex-col gap-3 items-start">
-                  <button
-                    className="accent-button"
-                    type="submit"
-                    disabled={formStatus === 'submitting'}
-                  >
-                    {formStatus === 'submitting' ? (
-                      <>
-                        Sending... <Loader2 size={14} className="animate-spin" />
-                      </>
-                    ) : (
-                      <>
-                        Start a project <ArrowUpRight size={14} />
-                      </>
-                    )}
-                  </button>
-
-                  {formStatus === 'success' && (
-                    <div className="flex items-center gap-2 text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 py-2.5 px-3 rounded-sm">
-                      <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
-                      <span>{formMessage}</span>
-                    </div>
-                  )}
-
-                  {formStatus === 'error' && (
-                    <div className="flex items-center gap-2 text-xs text-red-800 bg-red-50 border border-red-200 py-2.5 px-3 rounded-sm">
-                      <AlertCircle size={15} className="text-red-600 shrink-0" />
-                      <span>{formMessage}</span>
-                    </div>
-                  )}
-                </div>
-              </form>
+            <div className="mt-8 flex flex-col gap-3">
+              <a
+                href={`mailto:${portfolioData.contact.email}`}
+                className="inline-flex items-center gap-2.5 text-[17px] text-[var(--action-blue)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-blue)]"
+              >
+                <Mail size={17} />
+                {portfolioData.contact.email}
+              </a>
+              <a
+                href={portfolioData.contact.github}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2.5 text-[17px] text-[var(--action-blue)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-blue)]"
+              >
+                <Link2 size={17} />
+                GitHub
+              </a>
+              <a
+                href={portfolioData.contact.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2.5 text-[17px] text-[var(--action-blue)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-blue)]"
+              >
+                <Link2 size={17} />
+                LinkedIn
+              </a>
             </div>
           </div>
-        </section>
-      </div>
 
-      <footer className="site-footer">
-        <span>© 2026 JPX Solutions</span>
-        <span className="footer-center">
-          Portfolio / Selected work &amp; services
-        </span>
-        <button onClick={() => go('about')}>Back to top</button>
+          <form onSubmit={handleContactSubmit} className="flex flex-col gap-4">
+            <input
+              type="checkbox"
+              name="botcheck"
+              className="hidden"
+              tabIndex={-1}
+              autoComplete="off"
+            />
+            <input
+              type="hidden"
+              name="from_name"
+              value="JPX Solutions Portfolio"
+            />
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <label className="flex flex-col gap-1.5 text-[14px] font-semibold text-[var(--ink)]">
+                <span>
+                  Name <span className="text-red-500">*</span>
+                </span>
+                <input
+                  name="name"
+                  required
+                  className="h-11 rounded-[11px] border border-[var(--hairline)] bg-[var(--canvas)] px-3.5 text-[17px] font-normal text-[var(--ink)] outline-none focus:border-[var(--focus-blue)] focus:ring-2 focus:ring-[var(--focus-blue)]/20"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1.5 text-[14px] font-semibold text-[var(--ink)]">
+                <span>
+                  Email <span className="text-red-500">*</span>
+                </span>
+                <input
+                  name="email"
+                  type="email"
+                  required
+                  className="h-11 rounded-[11px] border border-[var(--hairline)] bg-[var(--canvas)] px-3.5 text-[17px] font-normal text-[var(--ink)] outline-none focus:border-[var(--focus-blue)] focus:ring-2 focus:ring-[var(--focus-blue)]/20"
+                />
+              </label>
+            </div>
+
+            <label className="flex flex-col gap-1.5 text-[14px] font-semibold text-[var(--ink)]">
+              <span>Project type</span>
+              <select
+                name="service"
+                defaultValue=""
+                className="h-11 rounded-[11px] border border-[var(--hairline)] bg-[var(--canvas)] px-3.5 text-[17px] font-normal text-[var(--ink)] outline-none focus:border-[var(--focus-blue)] focus:ring-2 focus:ring-[var(--focus-blue)]/20"
+              >
+                <option value="" disabled>
+                  Select a service
+                </option>
+                {portfolioData.services.map((s) => (
+                  <option key={s.id} value={s.name}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="flex flex-col gap-1.5 text-[14px] font-semibold text-[var(--ink)]">
+              <span>Message</span>
+              <textarea
+                name="message"
+                required
+                rows={4}
+                className="rounded-[11px] border border-[var(--hairline)] bg-[var(--canvas)] p-3.5 text-[17px] font-normal text-[var(--ink)] outline-none focus:border-[var(--focus-blue)] focus:ring-2 focus:ring-[var(--focus-blue)]/20"
+              />
+            </label>
+
+            <div className="mt-2 flex flex-col items-start gap-3">
+              <button
+                type="submit"
+                disabled={formStatus === 'submitting'}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#0066cc] px-[22px] py-[11px] text-[17px] font-normal text-white transition-transform duration-150 hover:bg-[#0071e3] active:scale-95 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071e3]"
+              >
+                {formStatus === 'submitting' ? (
+                  <>
+                    Sending... <Loader2 size={16} className="animate-spin" />
+                  </>
+                ) : (
+                  <>
+                    Start a project <ArrowUpRight size={16} />
+                  </>
+                )}
+              </button>
+
+              {formStatus === 'success' && (
+                <div className="flex items-center gap-2 rounded-[11px] border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[14px] text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200">
+                  <CheckCircle2 size={16} className="shrink-0" />
+                  <span>{formMessage}</span>
+                </div>
+              )}
+
+              {formStatus === 'error' && (
+                <div className="flex items-center gap-2 rounded-[11px] border border-red-200 bg-red-50 px-3.5 py-2.5 text-[14px] text-red-800 dark:border-red-800 dark:bg-red-950/50 dark:text-red-200">
+                  <AlertCircle size={16} className="shrink-0" />
+                  <span>{formMessage}</span>
+                </div>
+              )}
+            </div>
+          </form>
+        </div>
+      </section>
+
+      {/* Footer (Parchment #f5f5f7 in light, #161617 in dark) */}
+      <footer className="border-t border-[var(--hairline)] bg-[var(--parchment)] px-6 py-10">
+        <div className="mx-auto flex max-w-[1068px] flex-col items-center justify-between gap-6 sm:flex-row">
+          <div className="flex items-center gap-4">
+            <Image
+              src="/Bold Geometric Logo for JPX Solution-2/6.1.png"
+              alt="JPX Solutions"
+              width={130}
+              height={26}
+              className="h-6 w-auto object-contain mix-blend-multiply dark:hidden"
+            />
+            <Image
+              src="/Bold Geometric Logo for JPX Solution-2/no background/image.png"
+              alt="JPX Solutions"
+              width={130}
+              height={26}
+              className="hidden h-6 w-auto object-contain dark:block"
+            />
+          </div>
+
+          <span className="text-[12px] text-[var(--ink-muted)]">
+            © 2026 JPX Solutions
+          </span>
+
+          <button
+            type="button"
+            onClick={() => go('about')}
+            className="cursor-pointer text-[12px] text-[var(--action-blue)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-blue)]"
+          >
+            Back to top
+          </button>
+        </div>
       </footer>
     </main>
   )
