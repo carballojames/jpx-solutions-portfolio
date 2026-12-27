@@ -1,6 +1,13 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
+import { Dancing_Script } from 'next/font/google'
 import './globals.css'
+
+const dancingScript = Dancing_Script({
+  subsets: ['latin'],
+  weight: ['700'],
+  variable: '--font-welcome',
+})
 
 export const metadata: Metadata = {
   title: 'JPX Solutions — Software Engineering & Digital Products',
@@ -18,9 +25,9 @@ export const metadata: Metadata = {
     siteName: 'JPX Solutions',
   },
   icons: {
-    icon: '/Bold Geometric Logo for JPX Solution-2/image.png',
-    shortcut: '/Bold Geometric Logo for JPX Solution-2/image.png',
-    apple: '/Bold Geometric Logo for JPX Solution-2/image.png',
+    icon: [{ url: '/favicon.png?v=2', type: 'image/png' }],
+    shortcut: '/favicon.png?v=2',
+    apple: '/apple-icon.png?v=2',
   },
 }
 
@@ -39,7 +46,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="antialiased">
+      <body className={`${dancingScript.variable} antialiased`}>
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var t=localStorage.getItem('theme');var d=t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',d);}catch(e){}})();`,

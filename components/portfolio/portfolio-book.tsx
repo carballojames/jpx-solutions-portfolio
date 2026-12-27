@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { portfolioData } from '@/src/data/portfolio'
 import TechCarousel from './tech-carousel'
+import WelcomeSplash from './welcome-splash'
 
 const nav = [
   { id: 'about', label: 'About' },
@@ -25,55 +26,32 @@ const nav = [
   { id: 'contact', label: 'Contact' },
 ] as const
 
-const featuredPreview = [
+const topClients = [
   {
     id: 'giant-design-dashboard',
-    name: 'Giant Design',
-    initials: 'GD',
-    logo: '/images/projects/giant-design.png',
+    name: 'Davao Safety & Giant Design',
+    photo: '/images/clients/giant-design.jpg',
+    span: 'col-span-7',
   },
   {
-    id: 'restaurant-pos',
-    name: 'Serenity Restaurant',
-    initials: 'SR',
-    logo: '/images/projects/serenity-restaurant.png',
+    id: 'jpx-payroll-system',
+    name: 'JPXPayroll System',
+    photo: '/images/clients/jpx-payroll.jpg',
+    span: 'col-span-5',
   },
   {
-    id: 'pickleball-booking',
-    name: 'Pickleball Booking',
-    initials: 'PB',
-    logo: '/images/projects/pickleball-booking.png',
+    id: 'winners-golf-dashboard',
+    name: 'Winners Golf Range',
+    photo: '/images/clients/winners-golf.jpg',
+    span: 'col-span-5',
+  },
+  {
+    id: 'toyozu-mountain-resort',
+    name: 'Toyozu Mountain Resort',
+    photo: '/images/clients/toyozu-resort.jpg',
+    span: 'col-span-7',
   },
 ] as const
-
-function ProjectLogo({
-  src,
-  alt,
-  initials,
-}: {
-  src: string
-  alt: string
-  initials: string
-}) {
-  const [failed, setFailed] = useState(false)
-
-  if (failed) {
-    return (
-      <span className="flex size-12 shrink-0 items-center justify-center rounded-[11px] border border-[var(--hairline)] bg-[var(--parchment)] text-[14px] font-semibold text-[var(--ink-muted)]">
-        {initials}
-      </span>
-    )
-  }
-
-  return (
-    <img
-      src={src}
-      alt={alt}
-      onError={() => setFailed(true)}
-      className="size-12 shrink-0 rounded-[11px] object-contain"
-    />
-  )
-}
 
 export default function PortfolioBook() {
   const [active, setActive] = useState<string>('about')
@@ -165,6 +143,7 @@ export default function PortfolioBook() {
 
   return (
     <main className="min-h-dvh bg-[var(--canvas)] text-[var(--ink)]">
+      <WelcomeSplash />
       {/* Global frosted sub-nav */}
       <header className="sticky top-0 z-40 border-b border-[var(--hairline)] bg-[var(--canvas)]/85 backdrop-blur-md">
         <div className="mx-auto flex h-[72px] max-w-[1068px] items-center justify-between px-6">
@@ -174,12 +153,12 @@ export default function PortfolioBook() {
             aria-label="JPX Solutions home"
           >
             <Image
-              src="/Bold Geometric Logo for JPX Solution-2/6.1.png"
+              src="/Bold Geometric Logo for JPX Solution-2/no background/jpx-solutions-light.png"
               alt="JPX Solutions"
               width={180}
               height={36}
               priority
-              className="h-9 w-auto object-contain mix-blend-multiply dark:hidden"
+              className="h-9 w-auto object-contain dark:hidden"
             />
             <Image
               src="/Bold Geometric Logo for JPX Solution-2/no background/image.png"
@@ -300,37 +279,42 @@ export default function PortfolioBook() {
               </div>
             </div>
 
-            {/* Side-by-side image-based Project Preview (Business Logo + Name) */}
-            <a
-              href="#projects"
-              className="block rounded-[18px] border border-[var(--hairline)] bg-[var(--parchment)] p-5 shadow-[3px_5px_30px_rgba(0,0,0,0.22)] transition-transform duration-150 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus-blue)]"
-              aria-label="Preview of selected projects"
-            >
+            {/* Side-by-side Top Clients uneven 4-tile photo grid */}
+            <div className="rounded-[18px] border border-[var(--hairline)] bg-[var(--parchment)] p-5 shadow-[3px_5px_30px_rgba(0,0,0,0.22)]">
               <div className="mb-4 flex items-center justify-between border-b border-[var(--hairline)] pb-3">
-                <span className="text-[13px] font-semibold text-[var(--ink)]">
-                  Selected Projects
+                <span className="text-[14px] font-semibold text-[var(--ink)]">
+                  Top Clients
                 </span>
-                <ArrowUpRight size={15} className="text-[var(--action-blue)]" />
+                <a
+                  href="#projects"
+                  className="inline-flex items-center gap-1 rounded-full bg-[#0066cc] px-3 py-1 text-[12px] font-normal text-white transition-transform duration-150 hover:bg-[#0071e3] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0071e3]"
+                >
+                  More
+                  <ArrowUpRight size={13} />
+                </a>
               </div>
 
-              <div className="flex flex-col gap-3">
-                {featuredPreview.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex items-center gap-4 rounded-[11px] border border-[var(--hairline)] bg-[var(--card)] p-3.5"
+              <div className="grid grid-cols-12 gap-3">
+                {topClients.slice(0, 4).map((client) => (
+                  <a
+                    key={client.id}
+                    href="#projects"
+                    className={`group relative h-[132px] overflow-hidden rounded-[12px] border border-[var(--hairline)] bg-[var(--card)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-blue)] sm:h-[148px] ${client.span}`}
                   >
-                    <ProjectLogo
-                      src={item.logo}
-                      alt={`${item.name} logo`}
-                      initials={item.initials}
+                    <Image
+                      src={client.photo}
+                      alt={client.name}
+                      fill
+                      sizes="(max-width: 1024px) 50vw, 260px"
+                      className="object-cover transition-transform duration-200 group-hover:scale-[1.03]"
                     />
-                    <span className="text-[16px] font-semibold text-[var(--ink)]">
-                      {item.name}
+                    <span className="absolute inset-x-2 bottom-2 truncate rounded-[8px] bg-black/65 px-2.5 py-1 text-[12px] font-semibold text-white backdrop-blur-sm">
+                      {client.name}
                     </span>
-                  </div>
+                  </a>
                 ))}
               </div>
-            </a>
+            </div>
           </div>
 
           {/* Tech logo carousel */}
@@ -354,7 +338,7 @@ export default function PortfolioBook() {
             </p>
           </div>
 
-          <div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-2">
             {portfolioData.projects.map((project) => (
               <article
                 key={project.id}
@@ -580,37 +564,92 @@ export default function PortfolioBook() {
         </div>
       </section>
 
-      {/* Footer (Parchment #f5f5f7 in light, #161617 in dark) */}
-      <footer className="border-t border-[var(--hairline)] bg-[var(--parchment)] px-6 py-10">
-        <div className="mx-auto flex max-w-[1068px] flex-col items-center justify-between gap-6 sm:flex-row">
-          <div className="flex items-center gap-4">
-            <Image
-              src="/Bold Geometric Logo for JPX Solution-2/6.1.png"
-              alt="JPX Solutions"
-              width={130}
-              height={26}
-              className="h-6 w-auto object-contain mix-blend-multiply dark:hidden"
-            />
-            <Image
-              src="/Bold Geometric Logo for JPX Solution-2/no background/image.png"
-              alt="JPX Solutions"
-              width={130}
-              height={26}
-              className="hidden h-6 w-auto object-contain dark:block"
-            />
+      {/* Modern Large Brand Footer (Parchment #f5f5f7 in light, #161617 in dark) */}
+      <footer className="overflow-hidden border-t border-[var(--hairline)] bg-[var(--parchment)] pt-16">
+        <div className="mx-auto max-w-[1068px] px-6">
+          <div className="grid grid-cols-1 gap-10 pb-12 sm:grid-cols-2 md:grid-cols-[1.4fr_1fr_1fr]">
+            <div>
+              <p className="text-[14px] font-semibold text-[var(--ink)]">
+                JP<span className="text-[var(--action-blue)]">X</span> Solutions.
+              </p>
+              <p className="mt-2 max-w-[300px] text-pretty text-[14px] leading-[1.5] text-[var(--ink-muted)]">
+                Software engineering team building web applications, business
+                dashboards, and digital systems.
+              </p>
+              <p className="mt-3 text-[12px] text-[var(--ink-muted)]">
+                {portfolioData.profile.location}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-[14px] font-semibold text-[var(--ink)]">
+                Navigation
+              </p>
+              <ul className="mt-3 flex flex-col gap-2 text-[14px] text-[var(--ink-muted)]">
+                {nav.map(({ id, label }) => (
+                  <li key={id}>
+                    <button
+                      type="button"
+                      onClick={() => go(id)}
+                      className="cursor-pointer transition-colors duration-150 hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-blue)]"
+                    >
+                      {label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <p className="text-[14px] font-semibold text-[var(--ink)]">
+                Connect
+              </p>
+              <ul className="mt-3 flex flex-col gap-2 text-[14px] text-[var(--ink-muted)]">
+                <li>
+                  <a
+                    href={`mailto:${portfolioData.contact.email}`}
+                    className="transition-colors duration-150 hover:text-[var(--action-blue)]"
+                  >
+                    {portfolioData.contact.email}
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={portfolioData.contact.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="transition-colors duration-150 hover:text-[var(--action-blue)]"
+                  >
+                    GitHub
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={portfolioData.contact.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="transition-colors duration-150 hover:text-[var(--action-blue)]"
+                  >
+                    LinkedIn
+                  </a>
+                </li>
+              </ul>
+            </div>
           </div>
 
-          <span className="text-[12px] text-[var(--ink-muted)]">
-            © 2026 JPX Solutions
-          </span>
+          <div className="flex flex-col items-center justify-between gap-4 border-t border-[var(--hairline)] py-6 sm:flex-row">
+            <span className="text-[12px] text-[var(--ink-muted)]">
+              © 2026 JPX Solutions. All rights reserved.
+            </span>
 
-          <button
-            type="button"
-            onClick={() => go('about')}
-            className="cursor-pointer text-[12px] text-[var(--action-blue)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-blue)]"
-          >
-            Back to top
-          </button>
+            <button
+              type="button"
+              onClick={() => go('about')}
+              className="cursor-pointer text-[12px] text-[var(--action-blue)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-blue)]"
+            >
+              Back to top
+            </button>
+          </div>
         </div>
       </footer>
     </main>
